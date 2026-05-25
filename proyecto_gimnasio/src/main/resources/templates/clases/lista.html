@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Clases Grupales — GimnasioApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+        :root {
+            --sidebar-w:260px; --black:#0d0d0d; --gold:#c9a84c; --gold-lt:rgba(201,168,76,0.13);
+            --white:#fff; --bg:#f5f6fa; --glass:rgba(255,255,255,0.72); --blur:blur(22px);
+            --border:rgba(255,255,255,0.85); --text:#1a1a2e; --muted:#8a8fa8;
+            --shadow:0 8px 40px rgba(0,0,0,0.09); --shadow-lg:0 20px 60px rgba(0,0,0,0.14); --radius:20px;
+        }
+        html { scroll-behavior:smooth; }
+        body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); display:flex; min-height:100vh; overflow-x:hidden; }
+
+        .blob-bg { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+        .blob { position:absolute; border-radius:50%; filter:blur(90px); opacity:0.28; animation:blobDrift 22s ease-in-out infinite alternate; }
+        .blob-1 { width:500px; height:500px; background:#c4d4f0; top:-100px; left:-80px; }
+        .blob-2 { width:400px; height:400px; background:#d0e8d0; bottom:10%; right:-60px; animation-delay:-9s; }
+        .blob-3 { width:300px; height:300px; background:#f0e0c4; bottom:-60px; left:30%; animation-delay:-15s; }
+        @keyframes blobDrift { 0%{transform:translate(0,0) scale(1);} 50%{transform:translate(22px,-18px) scale(1.04);} 100%{transform:translate(-12px,20px) scale(0.97);} }
+
+        .sidebar { width:var(--sidebar-w); background:var(--black); display:flex; flex-direction:column; position:fixed; top:0; left:0; height:100vh; z-index:100; }
+        .sidebar-logo { padding:30px 24px 22px; border-bottom:1px solid rgba(255,255,255,0.07); }
+        .sidebar-logo .logo-icon { font-size:1.9rem; display:block; margin-bottom:6px; }
+        .sidebar-logo h2 { color:#fff; font-size:1.2rem; font-weight:800; }
+        .sidebar-logo span { color:var(--gold); font-size:0.7rem; font-weight:600; letter-spacing:2px; text-transform:uppercase; }
+        .sidebar-nav { flex:1; padding:16px 0; overflow-y:auto; }
+        .nav-label { color:rgba(255,255,255,0.28); font-size:0.65rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:14px 24px 6px; }
+        .nav-item { display:flex; align-items:center; gap:12px; padding:12px 24px; color:rgba(255,255,255,0.55); text-decoration:none; font-size:0.88rem; font-weight:500; border-left:3px solid transparent; transition:all 0.2s; }
+        .nav-item:hover { color:#fff; background:rgba(255,255,255,0.05); border-left-color:var(--gold); }
+        .nav-item.active { color:#fff; background:rgba(201,168,76,0.12); border-left-color:var(--gold); }
+        .nav-item .icon { font-size:1.1rem; width:20px; text-align:center; }
+        .sidebar-footer { padding:18px 24px; border-top:1px solid rgba(255,255,255,0.07); color:rgba(255,255,255,0.25); font-size:0.75rem; }
+
+        .main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; position:relative; z-index:1; }
+        .topbar { background:var(--glass); backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); border-bottom:1px solid var(--border); padding:0 36px; height:68px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+        .topbar-titulo { font-size:1.05rem; font-weight:700; }
+        .topbar-right { display:flex; align-items:center; gap:12px; }
+        .content { padding:40px 36px; flex:1; }
+
+        @keyframes fadeUp { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:translateY(0);} }
+
+        .page-hero { text-align:center; margin-bottom:44px; animation:fadeUp 0.8s 0.1s ease both; }
+        .page-hero .tag { display:inline-block; background:var(--gold-lt); color:#8a6000; font-size:0.72rem; font-weight:800; letter-spacing:2px; text-transform:uppercase; padding:6px 16px; border-radius:100px; margin-bottom:14px; border:1px solid rgba(201,168,76,0.3); }
+        .page-hero h1 { font-size:clamp(2rem,4vw,2.8rem); font-weight:900; letter-spacing:-1px; color:var(--text); margin-bottom:10px; line-height:1.1; }
+        .page-hero h1 em { font-style:normal; color:var(--gold); }
+        .page-hero p { font-size:0.95rem; color:var(--muted); max-width:440px; margin:0 auto; line-height:1.7; }
+
+        .alerta { display:flex; align-items:center; gap:10px; background:rgba(39,174,96,0.1); border:1px solid rgba(39,174,96,0.3); color:#1a7a45; padding:13px 18px; border-radius:12px; font-size:0.88rem; font-weight:500; margin-bottom:24px; }
+        .alerta-error { background:#fdf0f0; border-color:#fcd5d5; color:#c0392b; }
+
+        .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 22px; border:none; border-radius:100px; font-family:'Inter',sans-serif; font-size:0.85rem; font-weight:700; cursor:pointer; text-decoration:none; transition:all 0.25s; }
+        .btn-gold { background:var(--gold); color:var(--black); box-shadow:0 4px 18px rgba(201,168,76,0.4); }
+        .btn-gold:hover { transform:translateY(-2px) scale(1.03); }
+        .btn-glass { background:var(--glass); backdrop-filter:var(--blur); border:1.5px solid var(--border); color:var(--text); }
+        .btn-glass:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
+        .btn-dark { background:var(--black); color:var(--gold); }
+        .btn-dark:hover { transform:translateY(-2px); }
+        .btn-sm { padding:7px 16px; font-size:0.8rem; }
+
+        /* Panel inscripción */
+        .inscripcion-panel {
+            background:var(--black);
+            border-radius:var(--radius); padding:28px 32px;
+            margin-bottom:32px;
+            display:flex; align-items:flex-start; gap:24px; flex-wrap:wrap;
+            position:relative; overflow:hidden;
+            animation:fadeUp 0.8s 0.2s ease both;
+        }
+        .inscripcion-panel::after { content:'🧘'; position:absolute; right:28px; top:50%; transform:translateY(-50%); font-size:5rem; opacity:0.07; }
+        .inscripcion-panel h3 { color:var(--gold); font-size:0.85rem; font-weight:800; text-transform:uppercase; letter-spacing:2px; margin-bottom:4px; }
+        .inscripcion-panel p { color:rgba(255,255,255,0.5); font-size:0.82rem; margin-bottom:16px; }
+        .inscripcion-form { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+        .inscripcion-select { background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.15); color:white; border-radius:12px; padding:11px 16px; font-family:'Inter',sans-serif; font-size:0.85rem; outline:none; min-width:220px; transition:border-color 0.2s; }
+        .inscripcion-select option { background:#1a1a1a; }
+        .inscripcion-select:focus { border-color:var(--gold); }
+
+        /* Grid clases */
+        .clases-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:22px; }
+
+        .clase-card {
+            background:var(--glass); backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+            border:1px solid var(--border); border-radius:var(--radius); overflow:hidden;
+            box-shadow:var(--shadow); transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s ease;
+            animation:cardIn 0.7s ease both;
+        }
+        .clase-card:hover { transform:translateY(-8px) scale(1.015); box-shadow:var(--shadow-lg); }
+        @keyframes cardIn { from{opacity:0;transform:translateY(28px) scale(0.96);} to{opacity:1;transform:translateY(0) scale(1);} }
+        .clase-card:nth-child(1){animation-delay:0.05s;} .clase-card:nth-child(2){animation-delay:0.12s;}
+        .clase-card:nth-child(3){animation-delay:0.19s;} .clase-card:nth-child(4){animation-delay:0.26s;}
+
+        /* Imagen clase con gradiente */
+        .clase-img {
+            height:160px; position:relative; overflow:hidden;
+            display:flex; align-items:center; justify-content:center;
+        }
+        .clase-img img { width:100%; height:100%; object-fit:cover; transition:transform 0.6s ease; }
+        .clase-card:hover .clase-img img { transform:scale(1.07); }
+        .clase-img::after { content:''; position:absolute; bottom:0; left:0; right:0; height:70px; background:linear-gradient(transparent, rgba(0,0,0,0.4)); }
+
+        .cupo-badge {
+            position:absolute; bottom:14px; right:14px;
+            backdrop-filter:blur(10px); border-radius:100px;
+            padding:5px 14px; font-size:0.72rem; font-weight:800; z-index:2;
+        }
+        .cupo-ok   { background:rgba(39,174,96,0.9); color:white; }
+        .cupo-low  { background:rgba(243,156,18,0.9); color:white; }
+        .cupo-full { background:rgba(231,76,60,0.9); color:white; }
+
+        .clase-body { padding:20px 22px; }
+        .clase-nombre { font-size:1.15rem; font-weight:800; color:var(--text); margin-bottom:5px; }
+        .clase-instructor { font-size:0.8rem; color:var(--muted); font-weight:500; margin-bottom:14px; display:flex; align-items:center; gap:5px; }
+        .clase-horario { display:inline-flex; align-items:center; gap:6px; background:var(--gold-lt); color:#8a6000; border:1px solid rgba(201,168,76,0.25); border-radius:100px; padding:5px 14px; font-size:0.75rem; font-weight:700; margin-bottom:16px; }
+
+        .cupo-barra-wrap { margin-bottom:16px; }
+        .cupo-label { display:flex; justify-content:space-between; font-size:0.75rem; font-weight:600; color:var(--muted); margin-bottom:6px; }
+        .cupo-barra { height:6px; background:#e8e8ec; border-radius:100px; overflow:hidden; }
+        .cupo-fill { height:100%; border-radius:100px; transition:width 0.6s ease; }
+        .fill-ok   { background:linear-gradient(90deg, #27ae60, #52c78a); }
+        .fill-low  { background:linear-gradient(90deg, #f39c12, #f5c842); }
+        .fill-full { background:linear-gradient(90deg, #e74c3c, #ff6b6b); }
+
+        .clase-footer { display:flex; gap:8px; padding-top:14px; border-top:1px solid rgba(0,0,0,0.05); flex-wrap:wrap; }
+
+        .empty-state { text-align:center; padding:80px 20px; grid-column:1/-1; }
+        .empty-state .empty-icon { font-size:4rem; margin-bottom:16px; opacity:0.4; }
+        .empty-state p { color:var(--muted); font-size:1rem; }
+
+        .observe-me { opacity:0; transform:translateY(22px); transition:opacity 0.6s ease, transform 0.6s ease; }
+        .observe-me.visible { opacity:1; transform:translateY(0); }
+    </style>
+</head>
+<body>
+
+<div class="blob-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+</div>
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <span class="logo-icon">🏋️</span>
+        <h2>GimnasioApp</h2>
+        <span>Sistema de gestión</span>
+    </div>
+    <nav class="sidebar-nav">
+        <p class="nav-label">Principal</p>
+        <a href="/" class="nav-item"><span class="icon">🏠​</span>Inicio</a>
+        <p class="nav-label">Gestión</p>
+        <a href="/socios" class="nav-item"><span class="icon">👥</span> Socios</a>
+        <a href="/socios/nuevo" class="nav-item"><span class="icon">➕</span> Nuevo Socio</a>
+        <a href="/maquinas" class="nav-item"><span class="icon">🏋️</span> Máquinas</a>
+        <a href="/rutinas" class="nav-item"><span class="icon">📋</span> Rutinas</a>
+        <a href="/clases" class="nav-item active"><span class="icon">🧘</span> Clases Grupales</a>
+    </nav>
+    <div class="sidebar-footer">GimnasioApp &copy; 2026</div>
+</aside>
+
+<div class="main">
+    <div class="topbar">
+        <span class="topbar-titulo">🧘 Clases Grupales</span>
+        <div class="topbar-right">
+            <a href="/clases/nueva" class="btn btn-gold">+ Nueva Clase</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="page-hero">
+            <div class="tag">🧘 Actividades</div>
+            <h1>Clases <em>Grupales</em></h1>
+            <p>Inscribe socios en sus clases favoritas y consulta los cupos disponibles.</p>
+        </div>
+
+        <div th:if="${mensaje}" class="alerta">✅ <span th:text="${mensaje}"></span></div>
+        <div th:if="${error}" class="alerta alerta-error">⚠️ <span th:text="${error}"></span></div>
+
+        <div class="inscripcion-panel observe-me">
+            <div>
+                <h3>📝 Inscribir en una clase</h3>
+                <p>Selecciona el socio y la clase para registrar la inscripción.</p>
+                <form th:action="@{/clases/inscribir}" method="post" class="inscripcion-form">
+                    <select name="socioId" class="inscripcion-select" required>
+                        <option value="">👤 Seleccionar socio...</option>
+                        <option th:each="s : ${socios}" th:value="${s.id}" th:text="${s.nombre}"></option>
+                    </select>
+                    <select name="claseId" class="inscripcion-select" required>
+                        <option value="">🧘 Seleccionar clase...</option>
+                        <option th:each="c : ${clases}" th:value="${c.id}"
+                                th:text="${c.nombre} + ' — ' + ${c.horario} + ' (' + ${c.cupoDisponible} + ' cupos)'">
+                        </option>
+                    </select>
+                    <button type="submit" class="btn btn-gold">Inscribir →</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="clases-grid">
+            <div th:if="${#lists.isEmpty(clases)}" class="empty-state">
+                <div class="empty-icon">🧘</div>
+                <p>No hay clases registradas aún.</p>
+            </div>
+
+            <div th:each="c : ${clases}" class="clase-card observe-me">
+                <div class="clase-img">
+                    <img th:alt="${c.nombre}"
+                         src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=600&q=80"
+                         th:id="'clase-img-' + ${c.id}"/>
+
+                    <span th:class="${c.cupoDisponible > 5} ? 'cupo-badge cupo-ok' :
+                                   (${c.cupoDisponible > 0} ? 'cupo-badge cupo-low' : 'cupo-badge cupo-full')"
+                          th:text="${c.cupoDisponible > 0} ? ${c.cupoDisponible} + ' cupos' : 'Sin cupos'">
+                    </span>
+                </div>
+
+                <div class="clase-body">
+                    <div class="clase-nombre" th:text="${c.nombre}"></div>
+                    <div class="clase-instructor"
+                         th:text="${c.instructor != null ? '👤 ' + c.instructor : '👤 Instructor no asignado'}"></div>
+                    <div class="clase-horario">🕐 <span th:text="${c.horario != null ? c.horario : 'Horario por definir'}"></span></div>
+
+                    <div class="cupo-barra-wrap">
+                        <div class="cupo-label">
+                            <span>Cupo disponible</span>
+                            <span th:text="${c.cupoDisponible} + ' / ' + ${c.cupoTotal}"></span>
+                        </div>
+                        <div class="cupo-barra">
+                            <div th:class="${c.cupoDisponible > 5} ? 'cupo-fill fill-ok' :
+                                          (${c.cupoDisponible > 0} ? 'cupo-fill fill-low' : 'cupo-fill fill-full')"
+                                 th:style="'width:' + ${c.cupoTotal > 0 ? (c.cupoDisponible * 100 / c.cupoTotal) : 0} + '%'">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="clase-footer">
+                        <a th:href="@{/clases/editar/{id}(id=${c.id})}" class="btn btn-dark btn-sm">✏️ Editar</a>
+                        <a th:href="@{/clases/eliminar/{id}(id=${c.id})}"
+                           class="btn btn-sm"
+                           style="background:#fdf0f0;color:#c0392b;border:1px solid #fcd5d5;"
+                           onclick="return confirm('¿Eliminar esta clase?')">🗑 Eliminar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Imágenes por tipo de clase
+    const imagenesClases = {
+        'yoga':     'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&q=80',
+        'zumba':    'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=600&q=80',
+        'spinning': 'https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=600&q=80',
+        'crossfit': 'https://cdn.mos.cms.futurecdn.net/SRHfobqEogfcMYE5V5MF98-650-80.jpg.webp',
+    };
+
+    document.querySelectorAll('.clase-card').forEach(card => {
+        const nombre = card.querySelector('.clase-nombre').textContent.toLowerCase();
+        const img = card.querySelector('.clase-img img');
+        for (const [key, url] of Object.entries(imagenesClases)) {
+            if (nombre.includes(key)) { img.src = url; break; }
+        }
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.observe-me').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

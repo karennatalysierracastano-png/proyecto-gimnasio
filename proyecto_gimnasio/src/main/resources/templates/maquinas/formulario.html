@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Formulario Máquina — GimnasioApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+        :root {
+            --sidebar-w:260px; --black:#0d0d0d; --gold:#c9a84c; --gold-lt:rgba(201,168,76,0.13);
+            --bg:#f5f6fa; --glass:rgba(255,255,255,0.78); --blur:blur(22px);
+            --border:rgba(255,255,255,0.85); --text:#1a1a2e; --muted:#8a8fa8;
+            --shadow:0 8px 40px rgba(0,0,0,0.09); --shadow-lg:0 20px 60px rgba(0,0,0,0.13); --radius:20px;
+        }
+        body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); display:flex; min-height:100vh; overflow-x:hidden; }
+        .blob-bg { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+        .blob { position:absolute; border-radius:50%; filter:blur(90px); opacity:0.28; animation:blobDrift 20s ease-in-out infinite alternate; }
+        .blob-1 { width:500px; height:500px; background:#e8d5a0; top:-100px; right:-80px; }
+        .blob-2 { width:350px; height:350px; background:#d4c4f0; bottom:10%; left:5%; animation-delay:-8s; }
+        @keyframes blobDrift { 0%{transform:translate(0,0) scale(1);} 50%{transform:translate(20px,-16px) scale(1.04);} 100%{transform:translate(-14px,20px) scale(0.97);} }
+        .sidebar { width:var(--sidebar-w); background:var(--black); display:flex; flex-direction:column; position:fixed; top:0; left:0; height:100vh; z-index:100; }
+        .sidebar-logo { padding:30px 24px 22px; border-bottom:1px solid rgba(255,255,255,0.07); }
+        .sidebar-logo .logo-icon { font-size:1.9rem; display:block; margin-bottom:6px; }
+        .sidebar-logo h2 { color:#fff; font-size:1.2rem; font-weight:800; }
+        .sidebar-logo span { color:var(--gold); font-size:0.7rem; font-weight:600; letter-spacing:2px; text-transform:uppercase; }
+        .sidebar-nav { flex:1; padding:16px 0; overflow-y:auto; }
+        .nav-label { color:rgba(255,255,255,0.28); font-size:0.65rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:14px 24px 6px; }
+        .nav-item { display:flex; align-items:center; gap:12px; padding:12px 24px; color:rgba(255,255,255,0.55); text-decoration:none; font-size:0.88rem; font-weight:500; border-left:3px solid transparent; transition:all 0.2s; }
+        .nav-item:hover { color:#fff; background:rgba(255,255,255,0.05); border-left-color:var(--gold); }
+        .nav-item.active { color:#fff; background:rgba(201,168,76,0.12); border-left-color:var(--gold); }
+        .nav-item .icon { font-size:1.1rem; width:20px; text-align:center; }
+        .sidebar-footer { padding:18px 24px; border-top:1px solid rgba(255,255,255,0.07); color:rgba(255,255,255,0.25); font-size:0.75rem; }
+        .main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; position:relative; z-index:1; }
+        .topbar { background:var(--glass); backdrop-filter:var(--blur); border-bottom:1px solid var(--border); padding:0 36px; height:68px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+        .topbar-titulo { font-size:1.05rem; font-weight:700; }
+        .topbar-right { display:flex; align-items:center; gap:12px; }
+        .content { padding:40px 36px; flex:1; display:flex; justify-content:center; }
+        .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 22px; border:none; border-radius:100px; font-family:'Inter',sans-serif; font-size:0.85rem; font-weight:700; cursor:pointer; text-decoration:none; transition:all 0.25s; }
+        .btn-gold { background:var(--gold); color:var(--black); box-shadow:0 4px 18px rgba(201,168,76,0.4); }
+        .btn-gold:hover { transform:translateY(-2px) scale(1.03); }
+        .btn-glass { background:var(--glass); backdrop-filter:var(--blur); border:1.5px solid var(--border); color:var(--text); }
+        .btn-glass:hover { transform:translateY(-2px); }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(28px);} to{opacity:1;transform:translateY(0);} }
+
+        .form-wrap { width:100%; max-width:720px; animation:fadeUp 0.7s ease both; }
+        .form-hero { text-align:center; margin-bottom:32px; }
+        .form-hero .tag { display:inline-block; background:var(--gold-lt); color:#8a6000; font-size:0.72rem; font-weight:800; letter-spacing:2px; text-transform:uppercase; padding:6px 16px; border-radius:100px; margin-bottom:12px; border:1px solid rgba(201,168,76,0.3); }
+        .form-hero h1 { font-size:2rem; font-weight:900; letter-spacing:-1px; color:var(--text); }
+        .form-hero h1 em { font-style:normal; color:var(--gold); }
+        .form-hero p { font-size:0.88rem; color:var(--muted); margin-top:6px; }
+
+        .form-card { background:var(--glass); backdrop-filter:var(--blur); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow-lg); overflow:hidden; }
+        .form-section { padding:28px 32px; border-bottom:1px solid rgba(0,0,0,0.05); }
+        .form-section:last-of-type { border-bottom:none; }
+        .section-header { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+        .section-icon { width:40px; height:40px; border-radius:12px; background:var(--black); display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+        .section-header h3 { font-size:1rem; font-weight:800; color:var(--text); }
+        .section-header p  { font-size:0.78rem; color:var(--muted); margin-top:1px; }
+        .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+        .campo { display:flex; flex-direction:column; gap:6px; }
+        label { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--muted); }
+        input, select, textarea { padding:12px 16px; border:1.5px solid rgba(0,0,0,0.08); border-radius:12px; font-size:0.9rem; font-family:'Inter',sans-serif; color:var(--text); background:rgba(255,255,255,0.9); outline:none; transition:border-color 0.2s, box-shadow 0.2s, transform 0.2s; width:100%; }
+        input:focus, select:focus, textarea:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,168,76,0.12); transform:translateY(-1px); }
+        input::placeholder { color:#c0c4d0; }
+        textarea { resize:vertical; min-height:90px; }
+        .form-footer { padding:24px 32px; background:rgba(0,0,0,0.02); display:flex; justify-content:flex-end; gap:12px; border-top:1px solid rgba(0,0,0,0.05); }
+
+        /* Preview imagen */
+        .img-preview-wrap { border-radius:14px; overflow:hidden; height:160px; background:linear-gradient(135deg, #1a1a2e, #2d2d4e); margin-bottom:16px; position:relative; }
+        .img-preview-wrap img { width:100%; height:100%; object-fit:cover; }
+        .img-preview-wrap .overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.35); color:rgba(255,255,255,0.6); font-size:0.8rem; font-weight:600; }
+    </style>
+</head>
+<body>
+
+<div class="blob-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+</div>
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <span class="logo-icon">🏋️</span>
+        <h2>GimnasioApp</h2>
+        <span>Sistema de gestión</span>
+    </div>
+    <nav class="sidebar-nav">
+        <p class="nav-label">Principal</p>
+        <a href="/" class="nav-item"><span class="icon">🏠​</span>Inicio</a>
+        <p class="nav-label">Gestión</p>
+        <a href="/socios" class="nav-item"><span class="icon">👥</span> Socios</a>
+        <a href="/socios/nuevo" class="nav-item"><span class="icon">➕</span> Nuevo Socio</a>
+        <a href="/maquinas" class="nav-item active"><span class="icon">🏋️</span> Máquinas</a>
+        <a href="/rutinas" class="nav-item"><span class="icon">📋</span> Rutinas</a>
+        <a href="/clases" class="nav-item"><span class="icon">🧘</span> Clases Grupales</a>
+    </nav>
+    <div class="sidebar-footer">GimnasioApp &copy; 2026</div>
+</aside>
+
+<div class="main">
+    <div class="topbar">
+        <span class="topbar-titulo" th:text="${accion} + ' Máquina'">Guardar Máquina</span>
+        <div class="topbar-right">
+            <a href="/maquinas" class="btn btn-glass">← Volver</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="form-wrap">
+
+            <div class="form-hero">
+                <div class="tag">🏋️ Equipamiento</div>
+                <h1 th:text="${accion} + ' Máquina'">Nueva <em>Máquina</em></h1>
+                <p>Registra los datos del equipo y sus recomendaciones de uso.</p>
+            </div>
+
+            <div class="form-card">
+                <form th:action="${maquina.id != null ? '/maquinas/actualizar' : '/maquinas/guardar'}"
+                      th:object="${maquina}" method="post">
+
+                    <input type="hidden" th:field="*{id}"/>
+
+                    <div class="form-section">
+                        <div class="img-preview-wrap">
+                            <img id="imgPreview"
+                                 src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80"
+                                 alt="Máquina"/>
+                            <div class="overlay">La imagen se asigna automáticamente según el nombre</div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-header">
+                            <div class="section-icon">⚙️</div>
+                            <div>
+                                <h3>Datos del Equipo</h3>
+                                <p>Nombre, descripción y grupo muscular</p>
+                            </div>
+                        </div>
+                        
+                        <div class="campo" style="margin-bottom:16px;">
+                            <label for="nombreInput">Nombre de la máquina *</label>
+                            <input type="text" th:field="*{nombre}" id="nombreInput"
+                                   placeholder="Ej: Bicicleta estática, Cinta de correr..." required="required"/>
+                        </div>
+                        
+                        <div class="campo" style="margin-bottom:16px;">
+                            <label>Descripción / ¿Para qué sirve?</label>
+                            <textarea th:field="*{descripcion}"
+                                      placeholder="Ej: Mejora la resistencia cardiovascular, quema calorías de forma efectiva..."></textarea>
+                        </div>
+                        
+                        <div class="grid-2">
+                            <div class="campo">
+                                <label>Grupo muscular trabajado</label>
+                                <input type="text" th:field="*{grupoMuscular}" placeholder="Ej: Piernas, Glúteos, Core"/>
+                            </div>
+                            <div class="campo">
+                                <label>Estado actual</label>
+                                <select th:field="*{estado}">
+                                    <option value="Disponible">✅ Disponible</option>
+                                    <option value="En mantenimiento">🔧 En mantenimiento</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-header">
+                            <div class="section-icon">👤</div>
+                            <div>
+                                <h3>Recomendaciones de Uso</h3>
+                                <p>Perfil ideal y restricciones de salud</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid-3">
+                            <div class="campo">
+                                <label>Género recomendado</label>
+                                <select th:field="*{recomendadoGenero}">
+                                    <option value="Ambos">Ambos</option>
+                                    <option value="Masculino">Masculino</option>
+                                    <option value="Femenino">Femenino</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label>Peso mínimo (kg)</label>
+                                <input type="number" th:field="*{pesoMinKg}" step="0.1" placeholder="Ej: 40"/>
+                            </div>
+                            <div class="campo">
+                                <label>Peso máximo (kg)</label>
+                                <input type="number" th:field="*{pesoMaxKg}" step="0.1" placeholder="Ej: 130"/>
+                            </div>
+                        </div>
+                        
+                        <div class="campo" style="margin-top:16px;">
+                            <label>Condición contraindicada</label>
+                            <input type="text" th:field="*{condicionContraindicada}"
+                                   placeholder="Ej: Hipertensión severa, embarazo, lesión de rodilla..."/>
+                        </div>
+                    </div>
+
+                    <div class="form-footer">
+                        <a href="/maquinas" class="btn btn-glass">Cancelar</a>
+                        <button type="submit" class="btn btn-gold" th:text="${accion} + ' Máquina'">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Mapa de imágenes por palabra clave para cambiar el banner superior dinámicamente
+    const imagenesMap = {
+        'bicicleta':  'https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=800&q=80',
+        'cinta':      'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=80',
+        'correr':     'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=80',
+        'elíptica':   'https://images.unsplash.com/photo-1593079831268-3381b0db4a77?w=800&q=80',
+        'remo':       'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=800&q=80',
+        'pesas':      'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80',
+        'press':      'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80',
+        'polea':      'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=800&q=80',
+        'leg':        'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800&q=80',
+        'cable':      'https://images.unsplash.com/photo-1581009137042-c552e485697a?w=800&q=80',
+        'mancuerna':  'https://images.unsplash.com/photo-1638536532686-d610adfc8e5c?w=800&q=80',
+        'default':    'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80'
+    };
+
+    const nombreInput = document.getElementById('nombreInput');
+    const imgPreview = document.getElementById('imgPreview');
+
+    nombreInput.addEventListener('input', function() {
+        const n = this.value.toLowerCase();
+        let src = imagenesMap['default'];
+        
+        for (const [key, url] of Object.entries(imagenesMap)) {
+            if (n.includes(key)) { 
+                src = url; 
+                break; 
+            }
+        }
+        imgPreview.src = src;
+    });
+
+    // Si ya tiene un nombre precargado (caso de edición), se actualiza el banner al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+        if (nombreInput.value) {
+            nombreInput.dispatchEvent(new Event('input'));
+        }
+    });
+</script>
+</body>
+</html>

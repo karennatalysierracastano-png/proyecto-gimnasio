@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Formulario Clase — GimnasioApp</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+
+    <style>
+        *, *::before, *::after {
+            box-sizing:border-box;
+            margin:0;
+            padding:0;
+        }
+
+        :root {
+            --sidebar-w:260px;
+            --black:#0d0d0d;
+            --gold:#c9a84c;
+            --gold-lt:rgba(201,168,76,0.13);
+            --bg:#f5f6fa;
+            --glass:rgba(255,255,255,0.78);
+            --blur:blur(22px);
+            --border:rgba(255,255,255,0.85);
+            --text:#1a1a2e;
+            --muted:#8a8fa8;
+            --shadow:0 8px 40px rgba(0,0,0,0.09);
+            --shadow-lg:0 20px 60px rgba(0,0,0,0.13);
+            --radius:20px;
+        }
+
+        body {
+            font-family:'Inter',sans-serif;
+            background:var(--bg);
+            color:var(--text);
+            display:flex;
+            min-height:100vh;
+            overflow-x:hidden;
+        }
+
+        .sidebar {
+            width:var(--sidebar-w);
+            background:var(--black);
+            display:flex;
+            flex-direction:column;
+            position:fixed;
+            top:0;
+            left:0;
+            height:100vh;
+        }
+
+        .sidebar-logo {
+            padding:30px 24px 22px;
+            border-bottom:1px solid rgba(255,255,255,0.07);
+        }
+
+        .sidebar-logo h2 {
+            color:#fff;
+        }
+
+        .sidebar-nav {
+            flex:1;
+            padding:16px 0;
+        }
+
+        .nav-item {
+            display:flex;
+            align-items:center;
+            gap:12px;
+            padding:12px 24px;
+            color:rgba(255,255,255,0.55);
+            text-decoration:none;
+        }
+
+        .nav-item.active {
+            color:#fff;
+            background:rgba(201,168,76,0.12);
+            border-left:3px solid var(--gold);
+        }
+
+        .main {
+            margin-left:var(--sidebar-w);
+            flex:1;
+            display:flex;
+            flex-direction:column;
+        }
+
+        .topbar {
+            background:var(--glass);
+            backdrop-filter:var(--blur);
+            border-bottom:1px solid var(--border);
+            padding:0 36px;
+            height:68px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+        }
+
+        .content {
+            padding:40px 36px;
+            flex:1;
+            display:flex;
+            justify-content:center;
+        }
+
+        .form-wrap {
+            width:100%;
+            max-width:680px;
+        }
+
+        .form-card {
+            background:var(--glass);
+            backdrop-filter:var(--blur);
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            box-shadow:var(--shadow-lg);
+            overflow:hidden;
+        }
+
+        .form-section {
+            padding:28px 32px;
+            border-bottom:1px solid rgba(0,0,0,0.05);
+        }
+
+        .campo {
+            display:flex;
+            flex-direction:column;
+            gap:6px;
+            margin-bottom:16px;
+        }
+
+        .grid-2 {
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:16px;
+        }
+
+        label {
+            font-size:0.72rem;
+            font-weight:700;
+            text-transform:uppercase;
+            letter-spacing:0.8px;
+            color:var(--muted);
+        }
+
+        input {
+            padding:12px 16px;
+            border:1.5px solid rgba(0,0,0,0.08);
+            border-radius:12px;
+            font-size:0.9rem;
+            font-family:'Inter',sans-serif;
+            background:white;
+            outline:none;
+        }
+
+        input:focus {
+            border-color:var(--gold);
+        }
+
+        .btn {
+            display:inline-flex;
+            align-items:center;
+            gap:6px;
+            padding:10px 22px;
+            border:none;
+            border-radius:100px;
+            font-size:0.85rem;
+            font-weight:700;
+            cursor:pointer;
+            text-decoration:none;
+        }
+
+        .btn-gold {
+            background:var(--gold);
+            color:var(--black);
+        }
+
+        .btn-glass {
+            background:white;
+            border:1px solid #ddd;
+            color:var(--text);
+        }
+
+        .form-footer {
+            padding:24px 32px;
+            display:flex;
+            justify-content:flex-end;
+            gap:12px;
+        }
+
+        .clase-preview {
+            height:170px;
+            border-radius:14px;
+            overflow:hidden;
+            position:relative;
+        }
+
+        .clase-preview img {
+            width:100%;
+            height:100%;
+            object-fit:cover;
+        }
+
+        .clase-preview-label {
+            position:absolute;
+            bottom:14px;
+            left:14px;
+            color:white;
+            font-size:0.78rem;
+            font-weight:700;
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <h2>GimnasioApp</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="/clases" class="nav-item active">🧘 Clases Grupales</a>
+    </nav>
+</aside>
+
+<div class="main">
+
+    <div class="topbar">
+        <span th:text="${accion} + ' Clase Grupal'"></span>
+
+        <a href="/clases" class="btn btn-glass">
+            ← Volver
+        </a>
+    </div>
+
+    <div class="content">
+
+        <div class="form-wrap">
+
+            <div class="form-card">
+
+                <!-- FORMULARIO CORREGIDO -->
+                <form th:action="${clase.id != null ? '/clases/actualizar' : '/clases/guardar'}"
+                           th:object="${clase}"
+                           method="post">
+
+                    <input type="hidden" th:field="*{id}"/>
+
+                    <div class="form-section">
+
+                        <div class="clase-preview">
+
+                            <img id="claseImgPreview"
+                                 src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800&q=80"
+                                 alt="Clase"/>
+
+                            <div class="clase-preview-label">
+                                Vista previa
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-section">
+
+                        <div class="campo">
+
+                            <label>Nombre de la clase *</label>
+
+                            <input type="text"
+                                   th:field="*{nombre}"
+                                   id="claseNombreInput"
+                                   placeholder="Ej: Yoga"
+                                   required/>
+
+                        </div>
+
+                        <div class="grid-2">
+
+                            <div class="campo">
+
+                                <label>Instructor</label>
+
+                                <input type="text"
+                                       th:field="*{instructor}"
+                                       placeholder="Ej: María López"/>
+
+                            </div>
+
+                            <div class="campo">
+
+                                <label>Horario</label>
+
+                                <input type="text"
+                                       th:field="*{horario}"
+                                       placeholder="Ej: Lunes 7pm"/>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-section">
+
+                        <div class="grid-2">
+
+                            <div class="campo">
+
+                                <label>Cupo total</label>
+
+                                <input type="number"
+                                       th:field="*{cupoTotal}"
+                                       min="1"
+                                       required/>
+
+                            </div>
+
+                            <div class="campo">
+
+                                <label>Cupo disponible</label>
+
+                                <input type="number"
+                                       th:field="*{cupoDisponible}"
+                                       min="0"/>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-footer">
+
+                        <a href="/clases" class="btn btn-glass">
+                            Cancelar
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-gold"
+                                th:text="${accion} + ' Clase'">
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    const imagenesClases = {
+        'yoga': 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&q=80',
+        'zumba': 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800&q=80',
+        'spinning': 'https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=800&q=80',
+        'crossfit': 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80',
+        'default': 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800&q=80'
+    };
+
+    document.getElementById('claseNombreInput')
+        .addEventListener('input', function () {
+
+            const nombre = this.value.toLowerCase();
+
+            let src = imagenesClases.default;
+
+            for (const [key, url] of Object.entries(imagenesClases)) {
+
+                if (nombre.includes(key)) {
+                    src = url;
+                    break;
+                }
+            }
+
+            document.getElementById('claseImgPreview').src = src;
+        });
+
+</script>
+
+</body>
+</html>

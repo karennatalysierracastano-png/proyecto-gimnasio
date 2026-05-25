@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Formulario Socio — GimnasioApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+        :root {
+            --sidebar-w:260px; --black:#0d0d0d; --gold:#c9a84c; --gold-lt:rgba(201,168,76,0.13);
+            --bg:#f5f6fa; --glass:rgba(255,255,255,0.78); --blur:blur(22px);
+            --border:rgba(255,255,255,0.85); --text:#1a1a2e; --muted:#8a8fa8;
+            --shadow:0 8px 40px rgba(0,0,0,0.09); --shadow-lg:0 20px 60px rgba(0,0,0,0.13); --radius:20px;
+        }
+        html { scroll-behavior:smooth; }
+        body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); display:flex; min-height:100vh; overflow-x:hidden; }
+
+        /* BLOBS */
+        .blob-bg { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+        .blob { position:absolute; border-radius:50%; filter:blur(90px); opacity:0.28; animation:blobDrift 20s ease-in-out infinite alternate; }
+        .blob-1 { width:500px; height:500px; background:#d0e8ff; top:-100px; right:-80px; }
+        .blob-2 { width:350px; height:350px; background:#e8d5a0; bottom:10%; left:5%; animation-delay:-8s; }
+        @keyframes blobDrift { 0%{transform:translate(0,0) scale(1);} 50%{transform:translate(20px,-16px) scale(1.04);} 100%{transform:translate(-14px,20px) scale(0.97);} }
+
+        /* SIDEBAR */
+        .sidebar { width:var(--sidebar-w); background:var(--black); display:flex; flex-direction:column; position:fixed; top:0; left:0; height:100vh; z-index:100; }
+        .sidebar-logo { padding:30px 24px 22px; border-bottom:1px solid rgba(255,255,255,0.07); }
+        .sidebar-logo .logo-icon { font-size:1.9rem; display:block; margin-bottom:6px; }
+        .sidebar-logo h2 { color:#fff; font-size:1.2rem; font-weight:800; }
+        .sidebar-logo span { color:var(--gold); font-size:0.7rem; font-weight:600; letter-spacing:2px; text-transform:uppercase; }
+        .sidebar-nav { flex:1; padding:16px 0; overflow-y:auto; }
+        .nav-label { color:rgba(255,255,255,0.28); font-size:0.65rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:14px 24px 6px; }
+        .nav-item { display:flex; align-items:center; gap:12px; padding:12px 24px; color:rgba(255,255,255,0.55); text-decoration:none; font-size:0.88rem; font-weight:500; border-left:3px solid transparent; transition:all 0.2s; }
+        .nav-item:hover { color:#fff; background:rgba(255,255,255,0.05); border-left-color:var(--gold); }
+        .nav-item.active { color:#fff; background:rgba(201,168,76,0.12); border-left-color:var(--gold); }
+        .nav-item .icon { font-size:1.1rem; width:20px; text-align:center; }
+        .sidebar-footer { padding:18px 24px; border-top:1px solid rgba(255,255,255,0.07); color:rgba(255,255,255,0.25); font-size:0.75rem; }
+
+        /* MAIN */
+        .main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; position:relative; z-index:1; }
+        .topbar { background:var(--glass); backdrop-filter:var(--blur); border-bottom:1px solid var(--border); padding:0 36px; height:68px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+        .topbar-titulo { font-size:1.05rem; font-weight:700; }
+        .topbar-right { display:flex; align-items:center; gap:12px; }
+        .content { padding:40px 36px; flex:1; display:flex; justify-content:center; }
+
+        /* BTNS */
+        .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 22px; border:none; border-radius:100px; font-family:'Inter',sans-serif; font-size:0.85rem; font-weight:700; cursor:pointer; text-decoration:none; transition:all 0.25s; }
+        .btn-gold { background:var(--gold); color:var(--black); box-shadow:0 4px 18px rgba(201,168,76,0.4); }
+        .btn-gold:hover { transform:translateY(-2px) scale(1.03); box-shadow:0 8px 28px rgba(201,168,76,0.45); }
+        .btn-glass { background:var(--glass); backdrop-filter:var(--blur); border:1.5px solid var(--border); color:var(--text); }
+        .btn-glass:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
+
+        /* FORM CARD */
+        .form-wrap { width:100%; max-width:760px; animation:fadeUp 0.7s ease both; }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(28px);} to{opacity:1;transform:translateY(0);} }
+
+        .form-hero { text-align:center; margin-bottom:32px; }
+        .form-hero .tag { display:inline-block; background:var(--gold-lt); color:#8a6000; font-size:0.72rem; font-weight:800; letter-spacing:2px; text-transform:uppercase; padding:6px 16px; border-radius:100px; margin-bottom:12px; border:1px solid rgba(201,168,76,0.3); }
+        .form-hero h1 { font-size:2rem; font-weight:900; letter-spacing:-1px; color:var(--text); }
+        .form-hero h1 em { font-style:normal; color:var(--gold); }
+        .form-hero p { font-size:0.88rem; color:var(--muted); margin-top:6px; }
+
+        .form-card {
+            background:var(--glass); backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+            border:1px solid var(--border); border-radius:var(--radius);
+            box-shadow:var(--shadow-lg); overflow:hidden;
+        }
+
+        /* Sección de formulario */
+        .form-section {
+            padding:28px 32px;
+            border-bottom:1px solid rgba(0,0,0,0.05);
+        }
+        .form-section:last-of-type { border-bottom:none; }
+
+        .section-header {
+            display:flex; align-items:center; gap:12px;
+            margin-bottom:22px;
+        }
+        .section-icon {
+            width:40px; height:40px; border-radius:12px;
+            background:var(--black);
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.1rem; flex-shrink:0;
+        }
+        .section-header h3 { font-size:1rem; font-weight:800; color:var(--text); }
+        .section-header p  { font-size:0.78rem; color:var(--muted); margin-top:1px; }
+
+        .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+        .grid-1 { display:grid; grid-template-columns:1fr; gap:16px; }
+
+        .campo { display:flex; flex-direction:column; gap:6px; }
+
+        label { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--muted); }
+
+        input, select, textarea {
+            padding:12px 16px;
+            border:1.5px solid rgba(0,0,0,0.08);
+            border-radius:12px;
+            font-size:0.9rem; font-family:'Inter',sans-serif;
+            color:var(--text); background:rgba(255,255,255,0.9);
+            outline:none; transition:border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+            width:100%;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color:var(--gold);
+            box-shadow:0 0 0 3px rgba(201,168,76,0.12);
+            transform:translateY(-1px);
+        }
+        input::placeholder { color:#c0c4d0; }
+        textarea { resize:vertical; min-height:80px; }
+
+        /* Footer del form */
+        .form-footer {
+            padding:24px 32px;
+            background:rgba(0,0,0,0.02);
+            display:flex; justify-content:flex-end; gap:12px;
+            border-top:1px solid rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="blob-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+</div>
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <span class="logo-icon">🏋️</span>
+        <h2>GimnasioApp</h2>
+        <span>Sistema de gestión</span>
+    </div>
+    <nav class="sidebar-nav">
+        <p class="nav-label">Principal</p>
+        <a href="/" class="nav-item"><span class="icon">🏠​</span>Inicio</a>
+        <p class="nav-label">Gestión</p>
+        <a href="/socios" class="nav-item active"><span class="icon">👥</span> Socios</a>
+        <a href="/socios/nuevo" class="nav-item"><span class="icon">➕</span> Nuevo Socio</a>
+        <a href="/maquinas" class="nav-item"><span class="icon">🏋️</span> Máquinas</a>
+        <a href="/rutinas" class="nav-item"><span class="icon">📋</span> Rutinas</a>
+        <a href="/clases" class="nav-item"><span class="icon">🧘</span> Clases Grupales</a>
+    </nav>
+    <div class="sidebar-footer">GimnasioApp &copy; 2026</div>
+</aside>
+
+<div class="main">
+    <div class="topbar">
+        <span class="topbar-titulo" th:text="${accion} + ' Socio'"></span>
+        <div class="topbar-right">
+            <a href="/socios" class="btn btn-glass">← Volver</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="form-wrap">
+
+            <div class="form-hero">
+                <div class="tag">👥 Socios</div>
+                <h1 th:text="${accion} + ' Socio'">Registrar Socio</h1>
+                <p>Completa los datos personales y la membresía del nuevo miembro.</p>
+            </div>
+
+            <div class="form-card">
+                <form th:action="${socio.id != null ? '/socios/actualizar' : '/socios/guardar'}"
+                      th:object="${socio}" method="post">
+
+                    <input type="hidden" th:field="*{id}"/>
+
+                    <!-- Datos personales -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <div class="section-icon">👤</div>
+                            <div>
+                                <h3>Datos Personales</h3>
+                                <p>Información básica del socio</p>
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="campo">
+                                <label>Nombre completo *</label>
+                                <input type="text" th:field="*{nombre}" placeholder="Ej: Ana García López" required/>
+                            </div>
+                            <div class="campo">
+                                <label>Teléfono</label>
+                                <input type="text" th:field="*{telefono}" placeholder="Ej: 3001234567"/>
+                            </div>
+                            <div class="campo">
+                                <label>Correo electrónico</label>
+                                <input type="email" th:field="*{correo}" placeholder="Ej: ana@gmail.com"/>
+                            </div>
+                            <div class="campo">
+                                <label>Género</label>
+                                <select th:field="*{genero}">
+                                    <option value="">-- Seleccionar --</option>
+                                    <option value="Masculino">Masculino</option>
+                                    <option value="Femenino">Femenino</option>
+                                    <option value="Otro">Otro</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label>Edad</label>
+                                <input type="number" th:field="*{edad}" min="10" max="99" placeholder="Ej: 25"/>
+                            </div>
+                            <div class="campo">
+                                <label>Peso (kg)</label>
+                                <input type="number" th:field="*{pesoKg}" step="0.1" placeholder="Ej: 68.5"/>
+                            </div>
+                        </div>
+                        <div class="campo" style="margin-top:16px;">
+                            <label>Condición de salud</label>
+                            <input type="text" th:field="*{condicionSalud}" placeholder="Ej: Hipertensión, diabetes, ninguna..."/>
+                        </div>
+                    </div>
+
+                    <!-- Membresía -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <div class="section-icon">💳</div>
+                            <div>
+                                <h3>Membresía</h3>
+                                <p>Plan y periodo de acceso al gimnasio</p>
+                            </div>
+                        </div>
+                        <div class="grid-3">
+                            <div class="campo">
+                                <label>Tipo de membresía</label>
+                                <select name="tipo">
+                                    <option value="Mensual">Mensual</option>
+                                    <option value="Trimestral">Trimestral</option>
+                                    <option value="Semestral">Semestral</option>
+                                    <option value="Anual">Anual</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label>Duración (meses)</label>
+                                <input type="number" name="duracionMeses" min="1" max="12" placeholder="Ej: 3"/>
+                            </div>
+                            <div class="campo">
+                                <label>Valor pagado ($)</label>
+                                <input type="number" name="valorPagado" step="1000" placeholder="Ej: 150000"/>
+                            </div>
+                            <div class="campo">
+                                <label>Fecha inicio</label>
+                                <input type="date" name="fechaInicio"/>
+                            </div>
+                            <div class="campo">
+                                <label>Fecha vencimiento</label>
+                                <input type="date" name="fechaVencimiento"/>
+                            </div>
+                            <div class="campo">
+                                <label>Estado membresía</label>
+                                <select name="estado">
+                                    <option value="Activa">Activa</option>
+                                    <option value="Vencida">Vencida</option>
+                                    <option value="Suspendida">⏸ Suspendida</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Acciones -->
+                    <div class="form-footer">
+                        <a href="/socios" class="btn btn-glass">Cancelar</a>
+                        <button type="submit" class="btn btn-gold" th:text="${accion} + ' Socio'">Guardar</button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

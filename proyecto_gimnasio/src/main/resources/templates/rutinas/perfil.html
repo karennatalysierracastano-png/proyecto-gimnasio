@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Rutina del Socio — GimnasioApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+        :root {
+            --sidebar-w:260px; --black:#0d0d0d; --gold:#c9a84c; --gold-lt:rgba(201,168,76,0.13);
+            --bg:#f5f6fa; --glass:rgba(255,255,255,0.72); --blur:blur(22px);
+            --border:rgba(255,255,255,0.85); --text:#1a1a2e; --muted:#8a8fa8;
+            --shadow:0 8px 40px rgba(0,0,0,0.09); --shadow-lg:0 20px 60px rgba(0,0,0,0.14); --radius:20px;
+        }
+        html { scroll-behavior:smooth; }
+        body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); display:flex; min-height:100vh; overflow-x:hidden; }
+
+        .blob-bg { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+        .blob { position:absolute; border-radius:50%; filter:blur(90px); opacity:0.28; animation:blobDrift 22s ease-in-out infinite alternate; }
+        .blob-1 { width:500px; height:500px; background:#c4f0d4; top:-100px; right:-80px; }
+        .blob-2 { width:380px; height:380px; background:#f0e4c4; bottom:5%; left:5%; animation-delay:-9s; }
+        .blob-3 { width:280px; height:280px; background:#d4c4f0; bottom:-60px; right:20%; animation-delay:-15s; }
+        @keyframes blobDrift { 0%{transform:translate(0,0) scale(1);} 50%{transform:translate(22px,-18px) scale(1.04);} 100%{transform:translate(-12px,20px) scale(0.97);} }
+
+        .sidebar { width:var(--sidebar-w); background:var(--black); display:flex; flex-direction:column; position:fixed; top:0; left:0; height:100vh; z-index:100; }
+        .sidebar-logo { padding:30px 24px 22px; border-bottom:1px solid rgba(255,255,255,0.07); }
+        .sidebar-logo .logo-icon { font-size:1.9rem; display:block; margin-bottom:6px; }
+        .sidebar-logo h2 { color:#fff; font-size:1.2rem; font-weight:800; }
+        .sidebar-logo span { color:var(--gold); font-size:0.7rem; font-weight:600; letter-spacing:2px; text-transform:uppercase; }
+        .sidebar-nav { flex:1; padding:16px 0; overflow-y:auto; }
+        .nav-label { color:rgba(255,255,255,0.28); font-size:0.65rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:14px 24px 6px; }
+        .nav-item { display:flex; align-items:center; gap:12px; padding:12px 24px; color:rgba(255,255,255,0.55); text-decoration:none; font-size:0.88rem; font-weight:500; border-left:3px solid transparent; transition:all 0.2s; }
+        .nav-item:hover { color:#fff; background:rgba(255,255,255,0.05); border-left-color:var(--gold); }
+        .nav-item.active { color:#fff; background:rgba(201,168,76,0.12); border-left-color:var(--gold); }
+        .nav-item .icon { font-size:1.1rem; width:20px; text-align:center; }
+        .sidebar-footer { padding:18px 24px; border-top:1px solid rgba(255,255,255,0.07); color:rgba(255,255,255,0.25); font-size:0.75rem; }
+
+        .main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; position:relative; z-index:1; }
+        .topbar { background:var(--glass); backdrop-filter:var(--blur); border-bottom:1px solid var(--border); padding:0 36px; height:68px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+        .topbar-titulo { font-size:1.05rem; font-weight:700; }
+        .topbar-right { display:flex; align-items:center; gap:12px; }
+        .content { padding:40px 36px; flex:1; }
+
+        @keyframes fadeUp { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:translateY(0);} }
+        @keyframes cardIn { from{opacity:0;transform:translateY(28px) scale(0.96);} to{opacity:1;transform:translateY(0) scale(1);} }
+
+        .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 22px; border:none; border-radius:100px; font-family:'Inter',sans-serif; font-size:0.85rem; font-weight:700; cursor:pointer; text-decoration:none; transition:all 0.25s; }
+        .btn-gold { background:var(--gold); color:var(--black); box-shadow:0 4px 18px rgba(201,168,76,0.4); }
+        .btn-gold:hover { transform:translateY(-2px) scale(1.03); }
+        .btn-glass { background:var(--glass); backdrop-filter:var(--blur); border:1.5px solid var(--border); color:var(--text); }
+        .btn-glass:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
+        .btn-dark { background:var(--black); color:var(--gold); }
+        .btn-dark:hover { transform:translateY(-2px); }
+
+        /* PERFIL BANNER */
+        .perfil-banner {
+            background:var(--black);
+            border-radius:var(--radius);
+            padding:32px 36px;
+            margin-bottom:36px;
+            display:flex; align-items:center; gap:28px;
+            flex-wrap:wrap;
+            position:relative; overflow:hidden;
+            animation:fadeUp 0.7s 0.1s ease both;
+            box-shadow:var(--shadow-lg);
+        }
+        .perfil-banner::before {
+            content:'';
+            position:absolute; top:0; left:0; right:0; height:3px;
+            background:linear-gradient(90deg, var(--gold), #f0d080, var(--gold));
+        }
+        .perfil-banner::after {
+            content:'🏆';
+            position:absolute; right:32px; top:50%; transform:translateY(-50%);
+            font-size:6rem; opacity:0.06;
+        }
+
+        .perfil-avatar {
+            width:72px; height:72px; border-radius:50%;
+            background:linear-gradient(135deg, var(--gold), #f0d080);
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.8rem; font-weight:900; color:var(--black);
+            flex-shrink:0; border:3px solid rgba(255,255,255,0.1);
+        }
+
+        .perfil-info { flex:1; }
+        .perfil-info h2 { color:white; font-size:1.5rem; font-weight:900; margin-bottom:6px; letter-spacing:-0.5px; }
+        .perfil-datos { display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; }
+        .perfil-chip {
+            background:rgba(255,255,255,0.08);
+            border:1px solid rgba(255,255,255,0.12);
+            border-radius:100px; padding:6px 14px;
+            display:flex; align-items:center; gap:6px;
+        }
+        .perfil-chip .chip-label { font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,0.4); }
+        .perfil-chip .chip-val { font-size:0.85rem; font-weight:700; color:white; }
+
+        .perfil-accion { margin-left:auto; }
+
+        /* PAGE HERO mini */
+        .section-hero { margin-bottom:28px; animation:fadeUp 0.7s 0.2s ease both; }
+        .section-hero h3 { font-size:1.3rem; font-weight:800; color:var(--text); margin-bottom:4px; }
+        .section-hero p { font-size:0.88rem; color:var(--muted); }
+
+        /* GRID rutinas */
+        .rutinas-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:22px; }
+
+        .rutina-card {
+            background:var(--glass); backdrop-filter:var(--blur); border:1px solid var(--border);
+            border-radius:var(--radius); overflow:hidden;
+            box-shadow:var(--shadow);
+            transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s ease;
+            animation:cardIn 0.7s ease both;
+        }
+        .rutina-card:hover { transform:translateY(-8px) scale(1.015); box-shadow:var(--shadow-lg); }
+        .rutina-card:nth-child(1){animation-delay:0.05s;} .rutina-card:nth-child(2){animation-delay:0.12s;}
+        .rutina-card:nth-child(3){animation-delay:0.19s;} .rutina-card:nth-child(4){animation-delay:0.26s;}
+
+        .rutina-header { padding:22px 22px 18px; position:relative; overflow:hidden; }
+        .rutina-header::after { font-size:4rem; opacity:0.1; position:absolute; right:14px; top:50%; transform:translateY(-50%); }
+        .nivel-principiante { background:linear-gradient(135deg, #1a5c2e, #27ae60); }
+        .nivel-principiante::after { content:'🌱'; }
+        .nivel-intermedio   { background:linear-gradient(135deg, #7a5200, #f39c12); }
+        .nivel-intermedio::after { content:'🔥'; }
+        .nivel-avanzado     { background:linear-gradient(135deg, #5c1a1a, #e74c3c); }
+        .nivel-avanzado::after { content:'⚡'; }
+
+        .nivel-badge { display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,0.15); color:white; border-radius:100px; padding:4px 12px; font-size:0.7rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:10px; }
+        .rutina-nombre { font-size:1.1rem; font-weight:800; color:white; margin-bottom:4px; }
+        .rutina-genero { font-size:0.78rem; color:rgba(255,255,255,0.6); }
+
+        .rutina-body { padding:18px 22px 22px; }
+        .rutina-desc { font-size:0.83rem; color:var(--muted); line-height:1.65; margin-bottom:14px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+        .maquina-chip { display:inline-flex; align-items:center; gap:6px; background:var(--gold-lt); color:#8a6000; border:1px solid rgba(201,168,76,0.25); border-radius:100px; padding:5px 14px; font-size:0.75rem; font-weight:700; }
+        .maquina-chip::before { content:'🏋️'; font-size:0.72rem; }
+
+        /* ESTADO VACÍO */
+        .empty-wrap {
+            grid-column:1/-1;
+            background:var(--glass); backdrop-filter:var(--blur);
+            border:1px solid var(--border); border-radius:var(--radius);
+            padding:60px 32px; text-align:center;
+            animation:fadeUp 0.6s ease both;
+        }
+        .empty-wrap .empty-icon { font-size:4rem; margin-bottom:16px; opacity:0.45; }
+        .empty-wrap h4 { font-size:1.1rem; font-weight:800; color:var(--text); margin-bottom:8px; }
+        .empty-wrap p { font-size:0.88rem; color:var(--muted); max-width:380px; margin:0 auto 24px; line-height:1.6; }
+
+        .observe-me { opacity:0; transform:translateY(22px); transition:opacity 0.6s ease, transform 0.6s ease; }
+        .observe-me.visible { opacity:1; transform:translateY(0); }
+    </style>
+</head>
+<body>
+
+<div class="blob-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+</div>
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <span class="logo-icon">🏋️</span>
+        <h2>GimnasioApp</h2>
+        <span>Sistema de gestión</span>
+    </div>
+    <nav class="sidebar-nav">
+        <p class="nav-label">Principal</p>
+        <a th:href="@{/}" class="nav-item"><span class="icon">🏠​</span>Inicio</a>
+        <p class="nav-label">Gestión</p>
+        <a th:href="@{/socios}" class="nav-item"><span class="icon">👥</span> Socios</a>
+        <a th:href="@{/socios/nuevo}" class="nav-item"><span class="icon">➕</span> Nuevo Socio</a>
+        <a th:href="@{/maquinas}" class="nav-item"><span class="icon">🏋️</span> Máquinas</a>
+        <a th:href="@{/rutinas}" class="nav-item active"><span class="icon">📋</span> Rutinas</a>
+        <a th:href="@{/clases}" class="nav-item"><span class="icon">🧘</span> Clases Grupales</a>
+    </nav>
+    <div class="sidebar-footer">GimnasioApp &copy; 2026</div>
+</aside>
+
+<div class="main">
+    <div class="topbar">
+        <span class="topbar-titulo">📋 Rutinas recomendadas</span>
+        <div class="topbar-right">
+            <a th:href="@{/rutinas}" class="btn btn-glass">← Volver a rutinas</a>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <div class="perfil-banner">
+            <div class="perfil-avatar" th:text="${#strings.substring(socio.nombre, 0, 1)}">A</div>
+            <div class="perfil-info">
+                <h2 th:text="${socio.nombre}">Nombre del Socio</h2>
+                <div class="perfil-datos">
+                    <div class="perfil-chip">
+                        <span class="chip-label">Género</span>
+                        <span class="chip-val" th:text="${socio.genero != null ? socio.genero : '—'}"></span>
+                    </div>
+                    <div class="perfil-chip">
+                        <span class="chip-label">Edad</span>
+                        <span class="chip-val" th:text="${socio.edad != null ? socio.edad + ' años' : '—'}"></span>
+                    </div>
+                    <div class="perfil-chip">
+                        <span class="chip-label">Peso</span>
+                        <span class="chip-val" th:text="${socio.pesoKg != null ? socio.pesoKg + ' kg' : '—'}"></span>
+                    </div>
+                    <div class="perfil-chip" th:if="${socio.condicionSalud != null and !#strings.isEmpty(socio.condicionSalud)}">
+                        <span class="chip-label">Condición</span>
+                        <span class="chip-val" th:text="${socio.condicionSalud}"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="perfil-accion">
+                <a th:href="@{/socios/editar/{id}(id=${socio.id})}" class="btn btn-gold">✏️ Editar socio</a>
+            </div>
+        </div>
+
+        <div class="section-hero observe-me">
+            <h3>Rutinas recomendadas para este perfil</h3>
+            <p th:text="${#lists.isEmpty(rutinas)} ? 'No encontramos rutinas que coincidan exactamente con este perfil.' : ${#lists.size(rutinas)} + ' rutina(s) encontrada(s) para este perfil.'"></p>
+        </div>
+
+        <div class="rutinas-grid">
+
+            <div th:if="${#lists.isEmpty(rutinas)}" class="empty-wrap">
+                <div class="empty-icon">🤷</div>
+                <h4>Sin rutinas para este perfil</h4>
+                <p>Verifica que el socio tenga género, edad y peso registrados, o agrega rutinas que cubran su rango específico.</p>
+                <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                    <a th:href="@{/rutinas/nueva}" class="btn btn-gold">+ Agregar rutina</a>
+                    <a th:href="@{/socios/editar/{id}(id=${socio.id})}" class="btn btn-glass">✏️ Completar perfil del socio</a>
+                </div>
+            </div>
+
+            <div th:each="r : ${rutinas}" class="rutina-card observe-me">
+                <div th:class="'rutina-header nivel-' + ${#strings.toLowerCase(r.nivel)}">
+                    <div class="nivel-badge" th:text="${r.nivel}"></div>
+                    <div class="rutina-nombre" th:text="${r.nombre}"></div>
+                    <div class="rutina-genero" th:text="'Dirigida a: ' + ${r.generoObjetivo}"></div>
+                </div>
+                <div class="rutina-body">
+                    <div class="rutina-desc"
+                         th:text="${r.descripcion != null ? r.descripcion : 'Sin descripción disponible.'}"></div>
+                    <div th:if="${r.maquina != null}" class="maquina-chip" th:text="${r.maquina.nombre}"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.observe-me').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

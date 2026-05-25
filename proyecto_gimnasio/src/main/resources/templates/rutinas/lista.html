@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Rutinas — GimnasioApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+        :root {
+            --sidebar-w:260px; --black:#0d0d0d; --gold:#c9a84c; --gold-lt:rgba(201,168,76,0.13);
+            --bg:#f5f6fa; --glass:rgba(255,255,255,0.72); --blur:blur(22px);
+            --border:rgba(255,255,255,0.85); --text:#1a1a2e; --muted:#8a8fa8;
+            --shadow:0 8px 40px rgba(0,0,0,0.09); --shadow-lg:0 20px 60px rgba(0,0,0,0.14); --radius:20px;
+        }
+        html { scroll-behavior:smooth; }
+        body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); display:flex; min-height:100vh; overflow-x:hidden; }
+
+        .blob-bg { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+        .blob { position:absolute; border-radius:50%; filter:blur(90px); opacity:0.28; animation:blobDrift 22s ease-in-out infinite alternate; }
+        .blob-1 { width:500px; height:500px; background:#c4f0d4; top:-100px; right:-80px; }
+        .blob-2 { width:380px; height:380px; background:#f0d4c4; bottom:5%; left:5%; animation-delay:-9s; }
+        .blob-3 { width:300px; height:300px; background:#d4c4f0; bottom:-60px; right:20%; animation-delay:-15s; }
+        @keyframes blobDrift { 0%{transform:translate(0,0) scale(1);} 50%{transform:translate(22px,-18px) scale(1.04);} 100%{transform:translate(-12px,20px) scale(0.97);} }
+
+        .sidebar { width:var(--sidebar-w); background:var(--black); display:flex; flex-direction:column; position:fixed; top:0; left:0; height:100vh; z-index:100; }
+        .sidebar-logo { padding:30px 24px 22px; border-bottom:1px solid rgba(255,255,255,0.07); }
+        .sidebar-logo .logo-icon { font-size:1.9rem; display:block; margin-bottom:6px; }
+        .sidebar-logo h2 { color:#fff; font-size:1.2rem; font-weight:800; }
+        .sidebar-logo span { color:var(--gold); font-size:0.7rem; font-weight:600; letter-spacing:2px; text-transform:uppercase; }
+        .sidebar-nav { flex:1; padding:16px 0; overflow-y:auto; }
+        .nav-label { color:rgba(255,255,255,0.28); font-size:0.65rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:14px 24px 6px; }
+        .nav-item { display:flex; align-items:center; gap:12px; padding:12px 24px; color:rgba(255,255,255,0.55); text-decoration:none; font-size:0.88rem; font-weight:500; border-left:3px solid transparent; transition:all 0.2s; }
+        .nav-item:hover { color:#fff; background:rgba(255,255,255,0.05); border-left-color:var(--gold); }
+        .nav-item.active { color:#fff; background:rgba(201,168,76,0.12); border-left-color:var(--gold); }
+        .nav-item .icon { font-size:1.1rem; width:20px; text-align:center; }
+        .sidebar-footer { padding:18px 24px; border-top:1px solid rgba(255,255,255,0.07); color:rgba(255,255,255,0.25); font-size:0.75rem; }
+
+        .main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; position:relative; z-index:1; }
+        .topbar { background:var(--glass); backdrop-filter:var(--blur); border-bottom:1px solid var(--border); padding:0 36px; height:68px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+        .topbar-titulo { font-size:1.05rem; font-weight:700; }
+        .topbar-right { display:flex; align-items:center; gap:12px; }
+        .content { padding:40px 36px; flex:1; }
+
+        @keyframes fadeUp { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:translateY(0);} }
+        @keyframes cardIn { from{opacity:0;transform:translateY(28px) scale(0.96);} to{opacity:1;transform:translateY(0) scale(1);} }
+
+        .page-hero { text-align:center; margin-bottom:44px; animation:fadeUp 0.8s 0.1s ease both; }
+        .page-hero .tag { display:inline-block; background:var(--gold-lt); color:#8a6000; font-size:0.72rem; font-weight:800; letter-spacing:2px; text-transform:uppercase; padding:6px 16px; border-radius:100px; margin-bottom:14px; border:1px solid rgba(201,168,76,0.3); }
+        .page-hero h1 { font-size:clamp(2rem,4vw,2.8rem); font-weight:900; letter-spacing:-1.5px; color:var(--text); margin-bottom:10px; line-height:1.1; }
+        .page-hero h1 em { font-style:normal; color:var(--gold); }
+        .page-hero p { font-size:0.95rem; color:var(--muted); max-width:440px; margin:0 auto; line-height:1.7; }
+
+        .alerta { display:flex; align-items:center; gap:10px; background:rgba(39,174,96,0.1); border:1px solid rgba(39,174,96,0.3); color:#1a7a45; padding:13px 18px; border-radius:12px; font-size:0.88rem; font-weight:500; margin-bottom:24px; }
+
+        .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 22px; border:none; border-radius:100px; font-family:'Inter',sans-serif; font-size:0.85rem; font-weight:700; cursor:pointer; text-decoration:none; transition:all 0.25s; }
+        .btn-gold { background:var(--gold); color:var(--black); box-shadow:0 4px 18px rgba(201,168,76,0.4); }
+        .btn-gold:hover { transform:translateY(-2px) scale(1.03); }
+        .btn-glass { background:var(--glass); backdrop-filter:var(--blur); border:1.5px solid var(--border); color:var(--text); }
+        .btn-glass:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
+        .btn-dark { background:var(--black); color:var(--gold); }
+        .btn-dark:hover { transform:translateY(-2px); }
+        .btn-sm { padding:7px 16px; font-size:0.8rem; }
+
+        /* Panel perfil */
+        .perfil-panel { background:var(--black); border-radius:var(--radius); padding:28px 32px; margin-bottom:32px; position:relative; overflow:hidden; animation:fadeUp 0.8s 0.2s ease both; }
+        .perfil-panel::after { content:'📋'; position:absolute; right:28px; top:50%; transform:translateY(-50%); font-size:5rem; opacity:0.07; }
+        .perfil-panel h3 { color:var(--gold); font-size:0.85rem; font-weight:800; text-transform:uppercase; letter-spacing:2px; margin-bottom:4px; }
+        .perfil-panel p { color:rgba(255,255,255,0.5); font-size:0.82rem; margin-bottom:16px; }
+        .perfil-form { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+        .perfil-select { background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.15); color:white; border-radius:12px; padding:11px 16px; font-family:'Inter',sans-serif; font-size:0.85rem; outline:none; min-width:280px; transition:border-color 0.2s; }
+        .perfil-select option { background:#1a1a1a; }
+        .perfil-select:focus { border-color:var(--gold); }
+
+        /* Grid rutinas */
+        .rutinas-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:22px; }
+
+        .rutina-card {
+            background:var(--glass); backdrop-filter:var(--blur); border:1px solid var(--border);
+            border-radius:var(--radius); overflow:hidden;
+            box-shadow:var(--shadow); transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s ease;
+            animation:cardIn 0.7s ease both;
+        }
+        .rutina-card:hover { transform:translateY(-8px) scale(1.015); box-shadow:var(--shadow-lg); }
+        .rutina-card:nth-child(1){animation-delay:0.05s;} .rutina-card:nth-child(2){animation-delay:0.12s;}
+        .rutina-card:nth-child(3){animation-delay:0.19s;} .rutina-card:nth-child(4){animation-delay:0.26s;}
+
+        /* Header de la card por nivel */
+        .rutina-header { padding:22px 22px 18px; position:relative; overflow:hidden; }
+        .rutina-header::after { font-size:4rem; opacity:0.1; position:absolute; right:14px; top:50%; transform:translateY(-50%); }
+        .nivel-principiante { background:linear-gradient(135deg, #1a5c2e, #27ae60); }
+        .nivel-principiante::after { content:'🌱'; }
+        .nivel-intermedio   { background:linear-gradient(135deg, #7a5200, #f39c12); }
+        .nivel-intermedio::after   { content:'🔥'; }
+        .nivel-avanzado     { background:linear-gradient(135deg, #5c1a1a, #e74c3c); }
+        .nivel-avanzado::after     { content:'⚡'; }
+
+        .nivel-badge { display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,0.15); color:white; border-radius:100px; padding:4px 12px; font-size:0.7rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:10px; }
+        .rutina-nombre { font-size:1.1rem; font-weight:800; color:white; margin-bottom:4px; }
+        .rutina-genero { font-size:0.78rem; color:rgba(255,255,255,0.6); }
+
+        .rutina-body { padding:18px 22px; }
+        .rutina-desc { font-size:0.83rem; color:var(--muted); line-height:1.6; margin-bottom:14px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+
+        .rutina-datos { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+        .rutina-dato { background:#f8f9fc; border-radius:10px; padding:8px 12px; flex:1; min-width:80px; }
+        .rutina-dato .rlabel { font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:2px; }
+        .rutina-dato .rvalor { font-size:0.85rem; font-weight:700; color:var(--text); }
+
+        .maquina-chip { display:inline-flex; align-items:center; gap:6px; background:var(--gold-lt); color:#8a6000; border:1px solid rgba(201,168,76,0.25); border-radius:100px; padding:5px 14px; font-size:0.75rem; font-weight:700; margin-bottom:16px; }
+        .maquina-chip::before { content:'🏋️'; font-size:0.72rem; }
+
+        .rutina-footer { display:flex; gap:8px; padding-top:14px; border-top:1px solid rgba(0,0,0,0.05); }
+
+        .empty-state { text-align:center; padding:80px 20px; grid-column:1/-1; }
+        .empty-state .empty-icon { font-size:4rem; margin-bottom:16px; opacity:0.4; }
+        .empty-state p { color:var(--muted); font-size:1rem; }
+
+        .observe-me { opacity:0; transform:translateY(22px); transition:opacity 0.6s ease, transform 0.6s ease; }
+        .observe-me.visible { opacity:1; transform:translateY(0); }
+    </style>
+</head>
+<body>
+
+<div class="blob-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+</div>
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <span class="logo-icon">🏋️</span>
+        <h2>GimnasioApp</h2>
+        <span>Sistema de gestión</span>
+    </div>
+    <nav class="sidebar-nav">
+        <p class="nav-label">Principal</p>
+        <a th:href="@{/}" class="nav-item"><span class="icon">🏠​</span>Inicio</a>
+        <p class="nav-label">Gestión</p>
+        <a th:href="@{/socios}" class="nav-item"><span class="icon">👥</span> Socios</a>
+        <a th:href="@{/socios/nuevo}" class="nav-item"><span class="icon">➕</span> Nuevo Socio</a>
+        <a th:href="@{/maquinas}" class="nav-item"><span class="icon">🏋️</span> Máquinas</a>
+        <a th:href="@{/rutinas}" class="nav-item active"><span class="icon">📋</span> Rutinas</a>
+        <a th:href="@{/clases}" class="nav-item"><span class="icon">🧘</span> Clases Grupales</a>
+    </nav>
+    <div class="sidebar-footer">GimnasioApp &copy; 2026</div>
+</aside>
+
+<div class="main">
+    <div class="topbar">
+        <span class="topbar-titulo">📋 Rutinas</span>
+        <div class="topbar-right">
+            <a th:href="@{/rutinas/nueva}" class="btn btn-gold">+ Nueva Rutina</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="page-hero">
+            <div class="tag">📋 Entrenamiento</div>
+            <h1>Rutinas <em>Personalizadas</em></h1>
+            <p>Planes de entrenamiento adaptados al perfil de cada socio. Nivel, género, edad y peso.</p>
+        </div>
+
+        <div th:if="${mensaje}" class="alerta">✅ <span th:text="${mensaje}"></span></div>
+
+        <div class="perfil-panel observe-me">
+            <h3>🔍 Rutinas recomendadas por perfil</h3>
+            <p>Selecciona un socio para ver qué rutinas se ajustan exactamente a él.</p>
+            <div class="perfil-form">
+                <select id="socioSelect" class="perfil-select">
+                    <option value="">👤 Seleccionar socio...</option>
+                    <option th:each="s : ${socios}" th:value="${s.id}"
+                            th:text="${s.nombre} + ' · ' + ${s.genero} + ' · ' + ${s.edad} + ' años · ' + ${s.pesoKg} + ' kg'">
+                    </option>
+                </select>
+                <button class="btn btn-gold" onclick="verPerfil()">Ver rutina personalizada →</button>
+            </div>
+        </div>
+
+        <div class="rutinas-grid">
+            <div th:if="${#lists.isEmpty(rutinas)}" class="empty-state">
+                <div class="empty-icon">📋</div>
+                <p>No hay rutinas registradas aún.</p>
+            </div>
+
+            <div th:each="r : ${rutinas}" class="rutina-card observe-me">
+                <div th:class="'rutina-header nivel-' + ${#strings.toLowerCase(r.nivel)}">
+                    <div class="nivel-badge" th:text="${r.nivel}"></div>
+                    <div class="rutina-nombre" th:text="${r.nombre}"></div>
+                    <div class="rutina-genero" th:text="'Para: ' + ${r.generoObjetivo}"></div>
+                </div>
+
+                <div class="rutina-body">
+                    <div class="rutina-desc"
+                         th:text="${r.descripcion != null ? r.descripcion : 'Sin descripción disponible.'}"></div>
+
+                    <div class="rutina-datos">
+                        <div class="rutina-dato">
+                            <div class="rlabel">Edad</div>
+                            <div class="rvalor" th:text="${r.edadMin} + '–' + ${r.edadMax} + ' a'"></div>
+                        </div>
+                        <div class="rutina-dato">
+                            <div class="rlabel">Peso</div>
+                            <div class="rvalor" th:text="${r.pesoMinKg} + '–' + ${r.pesoMaxKg} + ' kg'"></div>
+                        </div>
+                    </div>
+
+                    <div th:if="${r.maquina != null}" class="maquina-chip" th:text="${r.maquina.nombre}"></div>
+                    <div th:if="${r.maquina == null}" style="margin-bottom:16px;"></div>
+
+                    <div class="rutina-footer">
+                        <a th:href="@{/rutinas/editar/{id}(id=${r.id})}" class="btn btn-dark btn-sm">✏️ Editar</a>
+                        <a th:href="@{/rutinas/eliminar/{id}(id=${r.id})}"
+                           class="btn btn-sm"
+                           style="background:#fdf0f0;color:#c0392b;border:1px solid #fcd5d5;"
+                           onclick="return confirm('¿Eliminar esta rutina?')">🗑 Eliminar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function verPerfil() {
+        const id = document.getElementById('socioSelect').value;
+        if (!id) { alert('Selecciona un socio primero.'); return; }
+        // CORREGIDO: Redirección garantizada al perfil absoluto
+        window.location.href = '/rutinas/perfil/' + id;
+    }
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.observe-me').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

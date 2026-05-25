@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Máquinas — GimnasioApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+        :root {
+            --sidebar-w:260px; --black:#0d0d0d; --gold:#c9a84c; --gold-lt:rgba(201,168,76,0.15);
+            --bg:#f5f6fa; --glass:rgba(255,255,255,0.72); --blur:blur(22px);
+            --border:rgba(255,255,255,0.85); --text:#1a1a2e; --muted:#8a8fa8;
+            --shadow:0 8px 40px rgba(0,0,0,0.10); --shadow-lg:0 20px 60px rgba(0,0,0,0.15); --radius:20px;
+        }
+        html { scroll-behavior:smooth; }
+        body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); display:flex; min-height:100vh; overflow-x:hidden; }
+        .blob-bg { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+        .blob { position:absolute; border-radius:50%; filter:blur(90px); opacity:0.35; animation:blobDrift 20s ease-in-out infinite alternate; }
+        .blob-1 { width:600px; height:600px; background:#e8d5a0; top:-150px; right:-100px; }
+        .blob-2 { width:400px; height:400px; background:#d4c4f0; bottom:10%; left:5%; animation-delay:-8s; }
+        .blob-3 { width:300px; height:300px; background:#a0c4e8; bottom:-80px; right:20%; animation-delay:-14s; }
+        @keyframes blobDrift { 0%{transform:translate(0,0) scale(1);} 50%{transform:translate(25px,-20px) scale(1.04);} 100%{transform:translate(-15px,25px) scale(0.97);} }
+        .sidebar { width:var(--sidebar-w); background:var(--black); display:flex; flex-direction:column; position:fixed; top:0; left:0; height:100vh; z-index:100; }
+        .sidebar-logo { padding:30px 24px 22px; border-bottom:1px solid rgba(255,255,255,0.07); }
+        .sidebar-logo .logo-icon { font-size:1.9rem; display:block; margin-bottom:6px; }
+        .sidebar-logo h2 { color:#fff; font-size:1.2rem; font-weight:800; }
+        .sidebar-logo span { color:var(--gold); font-size:0.7rem; font-weight:600; letter-spacing:2px; text-transform:uppercase; }
+        .sidebar-nav { flex:1; padding:16px 0; overflow-y:auto; }
+        .nav-label { color:rgba(255,255,255,0.28); font-size:0.65rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:14px 24px 6px; }
+        .nav-item { display:flex; align-items:center; gap:12px; padding:12px 24px; color:rgba(255,255,255,0.55); text-decoration:none; font-size:0.88rem; font-weight:500; border-left:3px solid transparent; transition:all 0.2s; }
+        .nav-item:hover { color:#fff; background:rgba(255,255,255,0.05); border-left-color:var(--gold); }
+        .nav-item.active { color:#fff; background:rgba(201,168,76,0.12); border-left-color:var(--gold); }
+        .nav-item .icon { font-size:1.1rem; width:20px; text-align:center; }
+        .sidebar-footer { padding:18px 24px; border-top:1px solid rgba(255,255,255,0.07); color:rgba(255,255,255,0.25); font-size:0.75rem; }
+        .main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; position:relative; z-index:1; }
+        .topbar { background:var(--glass); backdrop-filter:var(--blur); border-bottom:1px solid var(--border); padding:0 36px; height:68px; display:flex; align-items:center; position:sticky; top:0; z-index:50; }
+        .topbar-titulo { font-size:1.05rem; font-weight:700; }
+        .content { padding:40px 36px; flex:1; }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:translateY(0);} }
+        @keyframes cardIn { from{opacity:0;transform:translateY(30px) scale(0.96);} to{opacity:1;transform:translateY(0) scale(1);} }
+        .page-hero { text-align:center; margin-bottom:48px; animation:fadeUp 0.8s 0.1s ease both; }
+        .page-hero .tag { display:inline-block; background:var(--gold-lt); color:#8a6000; font-size:0.72rem; font-weight:800; letter-spacing:2px; text-transform:uppercase; padding:6px 16px; border-radius:100px; margin-bottom:16px; border:1px solid rgba(201,168,76,0.3); }
+        .page-hero h1 { font-size:clamp(2rem,4vw,3rem); font-weight:900; letter-spacing:-1.5px; color:var(--text); margin-bottom:12px; line-height:1.1; }
+        .page-hero h1 em { font-style:normal; color:var(--gold); }
+        .page-hero p { font-size:1rem; color:var(--muted); max-width:480px; margin:0 auto; line-height:1.7; }
+        .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:32px; flex-wrap:wrap; gap:14px; animation:fadeUp 0.8s 0.2s ease both; }
+        .filtros { display:flex; gap:8px; flex-wrap:wrap; }
+        .filtro-btn { background:var(--glass); backdrop-filter:var(--blur); border:1.5px solid var(--border); border-radius:100px; padding:9px 22px; font-family:'Inter',sans-serif; font-size:0.82rem; font-weight:700; color:var(--muted); cursor:pointer; transition:all 0.25s; text-decoration:none; }
+        .filtro-btn:hover, .filtro-btn.activo { background:var(--black); color:var(--gold); border-color:var(--black); box-shadow:0 4px 18px rgba(0,0,0,0.2); }
+        .maquinas-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px,1fr)); gap:24px; }
+        .maquina-card { background:var(--glass); backdrop-filter:var(--blur); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s ease; cursor:pointer; animation:cardIn 0.7s ease both; }
+        .maquina-card:hover { transform:translateY(-10px) scale(1.02); box-shadow:var(--shadow-lg); }
+        .maquina-card:nth-child(1){animation-delay:0.05s;} .maquina-card:nth-child(2){animation-delay:0.12s;}
+        .maquina-card:nth-child(3){animation-delay:0.19s;} .maquina-card:nth-child(4){animation-delay:0.26s;}
+        .maquina-card:nth-child(5){animation-delay:0.33s;} .maquina-card:nth-child(6){animation-delay:0.40s;}
+        .card-img-wrap { position:relative; height:210px; overflow:hidden; background:linear-gradient(135deg,#1a1a2e,#2d2d4e); }
+        .card-img-wrap img { width:100%; height:100%; object-fit:cover; transition:transform 0.6s ease; }
+        .maquina-card:hover .card-img-wrap img { transform:scale(1.08); }
+        .card-img-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:60px; background:linear-gradient(transparent,rgba(0,0,0,0.35)); }
+        .card-badge { position:absolute; top:14px; left:14px; background:rgba(255,255,255,0.9); backdrop-filter:blur(10px); border-radius:100px; padding:5px 14px; font-size:0.72rem; font-weight:800; display:flex; align-items:center; gap:5px; z-index:2; }
+        .badge-dot { width:7px; height:7px; border-radius:50%; }
+        .badge-dot-verde { background:#27ae60; } .badge-dot-rojo { background:#e74c3c; }
+        .badge-disponible { color:#1a7a45; } .badge-mantenimiento { color:#c0392b; }
+        .card-hint { position:absolute; bottom:14px; right:14px; background:rgba(0,0,0,0.55); backdrop-filter:blur(8px); color:white; border-radius:100px; padding:5px 12px; font-size:0.7rem; font-weight:700; z-index:2; opacity:0; transition:opacity 0.3s; }
+        .maquina-card:hover .card-hint { opacity:1; }
+        .card-info { padding:20px 22px 22px; }
+        .card-nombre { font-size:1.15rem; font-weight:800; color:var(--text); margin-bottom:5px; }
+        .card-grupo { font-size:0.8rem; color:var(--muted); font-weight:500; margin-bottom:14px; display:flex; align-items:center; gap:5px; }
+        .card-grupo::before { content:'💪'; font-size:0.75rem; }
+        .card-desc { font-size:0.83rem; color:var(--muted); line-height:1.6; margin-bottom:16px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .card-tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px; }
+        .card-tag { font-size:0.72rem; font-weight:700; background:var(--gold-lt); color:#8a6000; border-radius:100px; padding:4px 11px; border:1px solid rgba(201,168,76,0.25); }
+        .card-tag-rojo { background:#fdf0f0; color:#c0392b; border:1px solid #fcd5d5; }
+        .card-footer { display:flex; align-items:center; justify-content:space-between; padding-top:14px; border-top:1px solid rgba(0,0,0,0.05); }
+        .card-peso { font-size:0.78rem; color:var(--muted); font-weight:500; }
+        .card-peso::before { content:'⚖️ '; }
+        .btn-ver-mas { background:linear-gradient(135deg,var(--black),#2d2d2d); color:var(--gold); border:none; cursor:pointer; font-family:'Inter',sans-serif; font-size:0.8rem; font-weight:800; padding:9px 20px; border-radius:100px; transition:transform 0.25s, box-shadow 0.25s; box-shadow:0 4px 16px rgba(0,0,0,0.2); }
+        .btn-ver-mas:hover { transform:scale(1.06); }
+        .empty-state { text-align:center; padding:80px 20px; grid-column:1/-1; }
+        .empty-state .empty-icon { font-size:4rem; margin-bottom:16px; opacity:0.4; }
+        .empty-state p { color:var(--muted); font-size:1rem; }
+        .modal-overlay { position:fixed; inset:0; z-index:999; background:rgba(0,0,0,0.5); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition:opacity 0.3s ease; }
+        .modal-overlay.open { opacity:1; pointer-events:all; }
+        .modal-box { background:white; border-radius:28px; max-width:680px; width:100%; max-height:90vh; box-shadow:0 30px 80px rgba(0,0,0,0.25); display:flex; overflow:hidden; transform:scale(0.92) translateY(20px); transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+        .modal-overlay.open .modal-box { transform:scale(1) translateY(0); }
+        .modal-img { width:260px; flex-shrink:0; background:linear-gradient(135deg,#1a1a2e,#2d2d4e); position:relative; }
+        .modal-img img { width:100%; height:100%; object-fit:cover; }
+        .modal-content { padding:32px 28px; flex:1; overflow-y:auto; }
+        .modal-close { position:absolute; top:16px; right:16px; width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.9); border:none; cursor:pointer; font-size:1rem; display:flex; align-items:center; justify-content:center; transition:transform 0.2s; z-index:10; }
+        .modal-close:hover { transform:scale(1.1) rotate(90deg); }
+        .modal-badge-estado { display:inline-flex; align-items:center; gap:6px; padding:5px 14px; border-radius:100px; font-size:0.72rem; font-weight:800; margin-bottom:14px; }
+        .modal-nombre { font-size:1.6rem; font-weight:900; letter-spacing:-0.5px; margin-bottom:4px; }
+        .modal-grupo  { font-size:0.85rem; color:var(--muted); margin-bottom:18px; }
+        .modal-desc   { font-size:0.88rem; line-height:1.75; margin-bottom:20px; }
+        .modal-section-title { font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:1.5px; color:var(--gold); margin-bottom:10px; }
+        .modal-tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:20px; }
+        .modal-tag { font-size:0.75rem; font-weight:700; background:var(--gold-lt); color:#8a6000; border-radius:100px; padding:5px 13px; border:1px solid rgba(201,168,76,0.25); }
+        .modal-tag-warn { background:#fdf0f0; color:#c0392b; border:1px solid #fcd5d5; }
+        .modal-info-row { display:flex; gap:12px; flex-wrap:wrap; }
+        .modal-info-pill { background:#f5f6fa; border-radius:12px; padding:10px 16px; flex:1; min-width:100px; }
+        .modal-info-pill .label { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:4px; }
+        .modal-info-pill .value { font-size:0.92rem; font-weight:700; }
+        .observe-me { opacity:0; transform:translateY(24px); transition:opacity 0.6s ease, transform 0.6s ease; }
+        .observe-me.visible { opacity:1; transform:translateY(0); }
+    </style>
+</head>
+<body>
+
+<div class="blob-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+</div>
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <span class="logo-icon">🏋️</span>
+        <h2>GimnasioApp</h2>
+        <span>Sistema de gestión</span>
+    </div>
+    <nav class="sidebar-nav">
+        <p class="nav-label">Principal</p>
+        <a th:href="@{/}" class="nav-item"><span class="icon">🏠​</span>Inicio</a>
+        <p class="nav-label">Gestión</p>
+        <a th:href="@{/socios}" class="nav-item"><span class="icon">👥</span> Socios</a>
+        <a th:href="@{/socios/nuevo}" class="nav-item"><span class="icon">➕</span> Nuevo Socio</a>
+        <a th:href="@{/maquinas}" class="nav-item active"><span class="icon">🏋️</span> Máquinas</a>
+        <a th:href="@{/rutinas}" class="nav-item"><span class="icon">📋</span> Rutinas</a>
+        <a th:href="@{/clases}" class="nav-item"><span class="icon">🧘</span> Clases Grupales</a>
+    </nav>
+    <div class="sidebar-footer">GimnasioApp &copy; 2026</div>
+</aside>
+
+<div class="main">
+    <div class="topbar">
+        <span class="topbar-titulo">🏋️ Máquinas</span>
+    </div>
+
+    <div class="content">
+
+        <div class="page-hero">
+            <div class="tag">⚙️ Equipamiento</div>
+            <h1>Nuestras <em>Máquinas</em></h1>
+            <p>Consulta los equipos disponibles, sus beneficios y recomendaciones de uso. Haz clic en una card para ver más detalles.</p>
+        </div>
+
+        <div class="toolbar observe-me">
+            <div class="filtros">
+                <a th:href="@{/maquinas}"
+                   th:class="${filtro == null or filtro == 'Todas'} ? 'filtro-btn activo' : 'filtro-btn'">Todas</a>
+                <a th:href="@{/maquinas(filtro='Disponible')}"
+                   th:class="${filtro == 'Disponible'} ? 'filtro-btn activo' : 'filtro-btn'">✅ Disponibles</a>
+                <a th:href="@{/maquinas(filtro='En mantenimiento')}"
+                   th:class="${filtro == 'En mantenimiento'} ? 'filtro-btn activo' : 'filtro-btn'">🔧 En mantenimiento</a>
+            </div>
+            <span style="color:var(--muted); font-size:0.85rem; font-weight:500;"
+                  th:text="${#lists.size(maquinas)} + ' equipo(s)'"></span>
+        </div>
+
+        <div class="maquinas-grid">
+
+            <div th:if="${#lists.isEmpty(maquinas)}" class="empty-state">
+                <div class="empty-icon">🏋️</div>
+                <p>No hay máquinas registradas en la base de datos.</p>
+            </div>
+
+            <div th:each="m : ${maquinas}" class="maquina-card observe-me"
+                 th:data-nombre="${m.nombre}"
+                 th:data-grupo="${m.grupoMuscular != null ? m.grupoMuscular : 'No especificado'}"
+                 th:data-descripcion="${m.descripcion != null ? m.descripcion : 'Sin descripcion.'}"
+                 th:data-estado="${m.estado}"
+                 th:data-genero="${m.recomendadoGenero != null ? m.recomendadoGenero : 'Ambos'}"
+                 th:data-pesomin="${m.pesoMinKg != null ? m.pesoMinKg : 0}"
+                 th:data-pesomax="${m.pesoMaxKg != null ? m.pesoMaxKg : 0}"
+                 th:data-contraindicado="${m.condicionContraindicada != null ? m.condicionContraindicada : 'Ninguna'}"
+                 onclick="abrirModal(
+                     this.getAttribute('data-nombre'),
+                     this.getAttribute('data-grupo'),
+                     this.getAttribute('data-descripcion'),
+                     this.getAttribute('data-estado'),
+                     this.getAttribute('data-genero'),
+                     this.getAttribute('data-pesomin'),
+                     this.getAttribute('data-pesomax'),
+                     this.getAttribute('data-contraindicado')
+                 )">
+
+                <div class="card-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80" th:alt="${m.nombre}"/>
+                    <div th:class="${m.estado == 'Disponible'} ? 'card-badge badge-disponible' : 'card-badge badge-mantenimiento'">
+                        <span th:class="${m.estado == 'Disponible'} ? 'badge-dot badge-dot-verde' : 'badge-dot badge-dot-rojo'"></span>
+                        <span th:text="${m.estado}"></span>
+                    </div>
+                    <div class="card-hint">👆 Ver detalles</div>
+                </div>
+
+                <div class="card-info">
+                    <div class="card-nombre" th:text="${m.nombre}"></div>
+                    <div class="card-grupo" th:text="${m.grupoMuscular != null ? m.grupoMuscular : 'No especificado'}"></div>
+                    <div class="card-desc"  th:text="${m.descripcion != null ? m.descripcion : 'Sin descripción.'}"></div>
+                    <div class="card-tags">
+                        <span class="card-tag" th:text="'Para: ' + ${m.recomendadoGenero != null ? m.recomendadoGenero : 'Ambos'}"></span>
+                        <span th:if="${m.condicionContraindicada != null and !#strings.isEmpty(m.condicionContraindicada)}"
+                              class="card-tag card-tag-rojo"
+                              th:text="'⚠ ' + ${m.condicionContraindicada}"></span>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-peso"
+                             th:text="${(m.pesoMinKg != null and m.pesoMaxKg != null) ? m.pesoMinKg + ' – ' + m.pesoMaxKg + ' kg' : 'Sin restricción'}">
+                        </div>
+                        <button class="btn-ver-mas">Ver más →</button>
+                    </div>
+                </div>
+            </div> </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="cerrarModalFondo(event)">
+    <div class="modal-box">
+        <div class="modal-img">
+            <img id="modalImg" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80" alt="Maquina"/>
+            <button class="modal-close" onclick="cerrarModal()">✕</button>
+        </div>
+        <div class="modal-content">
+            <div class="modal-badge-estado" id="modalBadge"></div>
+            <div class="modal-nombre" id="modalNombre"></div>
+            <div class="modal-grupo"  id="modalGrupo"></div>
+            <div class="modal-desc"   id="modalDesc"></div>
+            <div class="modal-section-title">Recomendaciones</div>
+            <div class="modal-tags"   id="modalTags"></div>
+            <div class="modal-section-title">Rango de peso</div>
+            <div class="modal-info-row" id="modalInfo"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const imagenesMap = {
+        'bicicleta': 'https://zycle.eu/imagenes/Consejos-para-usar-una-bicicleta-estatica-en-la-rehabilitacion-de-rodilla-1.jpg',
+        'cinta':     'https://www.shutterstock.com/shutterstock/videos/1107947633/thumb/11.jpg?ip=x480',
+        'remo':      'https://i.blogs.es/576991/1366_2000-22-/1366_2000.jpeg',
+        'press':     'https://blogscdn.thehut.net/app/uploads/sites/450/2016/09/bench-press_1595337964_1595417256.jpg',
+        'polea':     'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSudZr5x9XBirrkFDQN-m8Vcsp0o8R7fXdoUg&s',
+        'prensa':    'https://quierocuidarme.dkv.es/sites/default/files/2025-03/prensa-pierna-2.jpg'
+    };
+
+    function getImagen(nombre) {
+        const n = nombre.toLowerCase();
+        for (const [key, url] of Object.entries(imagenesMap)) {
+            if (n.includes(key)) return url;
+        }
+        return imagenesMap['default'];
+    }
+
+    document.querySelectorAll('.maquina-card').forEach(card => {
+        const nombre = card.querySelector('.card-nombre').textContent.trim();
+        const img = card.querySelector('.card-img-wrap img');
+        if (img) img.src = getImagen(nombre);
+    });
+
+    function abrirModal(nombre, grupo, desc, estado, genero, pesoMin, pesoMax, contraindicado) {
+        document.getElementById('modalImg').src = getImagen(nombre);
+        const badge = document.getElementById('modalBadge');
+        if (estado === 'Disponible') {
+            badge.style.cssText = 'background:rgba(39,174,96,0.1); color:#1a7a45;';
+            badge.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:#27ae60;display:inline-block;margin-right:6px;"></span> Disponible';
+        } else {
+            badge.style.cssText = 'background:#fdf0f0; color:#c0392b;';
+            badge.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:#e74c3c;display:inline-block;margin-right:6px;"></span> En mantenimiento';
+        }
+        document.getElementById('modalNombre').textContent = nombre;
+        document.getElementById('modalGrupo').textContent  = grupo || 'No especificado';
+        document.getElementById('modalDesc').textContent   = desc;
+        const tags = document.getElementById('modalTags');
+        tags.innerHTML = '<span class="modal-tag">👤 ' + genero + '</span>';
+        if (contraindicado && contraindicado !== 'Ninguna' && contraindicado !== '') {
+            tags.innerHTML += '<span class="modal-tag modal-tag-warn">⚠️ ' + contraindicado + '</span>';
+        }
+        document.getElementById('modalInfo').innerHTML =
+            '<div class="modal-info-pill"><div class="label">Peso min.</div><div class="value">' + (pesoMin > 0 ? pesoMin + ' kg' : 'Sin restricción') + '</div></div>' +
+            '<div class="modal-info-pill"><div class="label">Peso max.</div><div class="value">' + (pesoMax > 0 ? pesoMax + ' kg' : 'Sin restricción') + '</div></div>';
+        document.getElementById('modalOverlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function cerrarModal() {
+        document.getElementById('modalOverlay').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    function cerrarModalFondo(e) {
+        if (e.target === document.getElementById('modalOverlay')) cerrarModal();
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.observe-me').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
